@@ -1,0 +1,83 @@
+{
+  "version": "7",
+  "dialect": "mysql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1786724992373,
+      "tag": "0000_sleepy_dust",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1786725316959,
+      "tag": "0001_misty_ted_forrester",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1786727215395,
+      "tag": "0002_robust_kid_colt",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1786728846829,
+      "tag": "0003_bored_wolverine",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1786729070170,
+      "tag": "0004_zippy_ken_ellis",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1786735854235,
+      "tag": "0005_motionless_weapon_omega",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1786737789280,
+      "tag": "0006_known_calypso",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "5",
+      "when": 1786738175080,
+      "tag": "0007_spooky_the_fallen",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "5",
+      "when": 1786745320264,
+      "tag": "0008_tiresome_infant_terrible",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "5",
+      "when": 1786749353911,
+      "tag": "0009_flaky_blue_blade",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "5",
+      "when": 1786750560386,
+      "tag": "0010_lucky_skullbuster",
+      "breakpoints": true
+    }
+  ]
+}

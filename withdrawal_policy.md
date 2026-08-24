@@ -1,0 +1,7 @@
+# Politique de retrait Mobile Money
+
+Cotisation+ rend disponible au retrait toute contribution dont le statut pawaPay est `COMPLETED`. Le montant disponible correspond aux contributions encaissées, moins la commission appliquée à chaque paiement et moins les retraits déjà réservés, en traitement ou finalisés. L’envoi du payout reste soumis au contrôle explicite d’un administrateur.
+
+Un organisateur renseigne une destination Mobile Money avec son pays, son opérateur et son numéro international. Les collectes étant tenues en FCFA, la version actuelle n’autorise au retrait que les destinations en `XOF`. Cette destination doit être vérifiée avant tout payout. Le retrait possède son propre identifiant unique et suit les statuts `pending_review`, `accepted`, `processing`, `completed`, `failed` ou `cancelled`. Un payout ne devient définitif qu’après confirmation pawaPay.
+
+Les frais de payout sont conservés séparément du montant envoyé. La règle commerciale affichée aujourd’hui est **0 FCFA de frais de retrait Cotisation+** : l’organisateur reçoit donc le montant demandé et ce montant est intégralement immobilisé sur son solde. Les frais éventuellement dus à pawaPay restent à la charge de la plateforme ; ils devront être confirmés dans le contrat de production et rapprochés avec les transactions du compte marchand avant publication publique. Les retraits multi-devises et les conversions restent bloqués jusqu’à l’ajout d’un devis de change traçable et d’une liquidité suffisante dans le portefeuille pawaPay correspondant.

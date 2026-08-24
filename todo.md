@@ -1,0 +1,107 @@
+# Project TODO
+
+- [x] Définir le modèle de données pour les collectes, les contributions et les formules d’abonnement.
+- [x] Créer une identité visuelle responsive, inclusive et entièrement francophone pour Cotisation+.
+- [x] Concevoir la landing page publique avec proposition de valeur, cas d’usage et grille tarifaire.
+- [x] Mettre en place la connexion organisateur avec Manus OAuth dans les parcours de l’interface.
+- [x] Créer un formulaire de création de cotisation rapide avec titre, description, type, objectif, date limite et photo optionnelle.
+- [x] Mettre en place des liens publics uniques pour chaque collecte et une page de contribution en FCFA.
+- [x] Ajouter un tableau de bord organisateur avec vues multi-collectes, progression et contributeurs.
+- [x] Ajouter l’export CSV simple des contributions pour les trésoriers familiaux.
+- [x] Préparer les métadonnées Open Graph et le parcours de partage WhatsApp.
+- [x] Couvrir les comportements métiers essentiels par des tests Vitest.
+- [x] Vérifier le rendu desktop et mobile, ainsi que les états d’interaction principaux.
+- [x] Formaliser les formules Gratuit et Association dans les données et la logique métier.
+- [x] Afficher dans l’espace organisateur les contributeurs et leurs montants pour la collecte sélectionnée.
+- [x] Vérifier les aperçus Open Graph avec des URLs absolues avant la mise en ligne.
+- [x] Ajouter des tests métiers sur la création protégée, les contributions et les règles d’accès organisateur.
+- [x] Vérifier les métadonnées Open Graph d’une page de collecte réelle avec des données de test contrôlées.
+- [x] Vérifier le HTML SSR final d’une page de collecte contrôlée, y compris les balises Open Graph absolues.
+- [x] Vérifier visuellement les états accessibles sans compte : accueil, collecte introuvable et protection de l’espace organisateur.
+- [x] Documenter explicitement les états sans authentification de collecte introuvable et d’espace organisateur.
+- [x] Revalider séparément la preuve textuelle des routes sans authentification avant livraison.
+- [x] Demander et enregistrer un type de collecte personnalisé lorsque « Autre événement » est sélectionné.
+- [x] Repenser le tableau de bord avec des indicateurs, actions et états de gestion professionnels.
+- [x] Créer une page Paramètres organisateur fonctionnelle et relier son accès depuis le tableau de bord.
+- [x] Ajouter les pages publiques Conditions générales d’utilisation, Mentions légales et Politique de confidentialité.
+- [x] Compléter le footer avec une navigation légale et les liens de support utiles.
+- [x] Ajouter des animations accessibles et sobres à la landing page.
+- [x] Mettre en place un emplacement d’avis clients authentiques sans fabriquer de témoignages ni d’évaluations.
+- [x] Renforcer les tests de navigation, d’états et de préparation à la production.
+- [ ] Finaliser les informations réelles d’éditeur, d’hébergement et de contact avant la publication publique des pages légales.
+- [x] Ajouter des contrôles automatisés des parcours UI critiques de navigation, de paramètres et de soumission d’avis.
+- [x] Ajouter des tests d’interface du footer et de la navigation vers les pages légales.
+- [x] Ajouter des tests d’interface des réglages de visibilité, y compris la sauvegarde et les retours d’état.
+- [x] Ajouter des tests d’interface du formulaire d’avis, y compris validation et confirmation après soumission.
+- [x] Ajouter les tests de sauvegarde en cours et d’échec de la page Paramètres.
+- [x] Retravailler la section de valeur de la landing page avec une composition et des icônes plus professionnelles.
+- [x] Ajouter une mise en page responsive dédiée à l’en-tête et aux cartes de la section des cas d’usage.
+- [x] Vérifier la section des cas d’usage sur mobile après sa refonte.
+- [x] Créer un espace administrateur distinct, protégé par le rôle administrateur.
+- [x] Concevoir le shell admin inspiré de la référence : navigation latérale, barre d’outils et cartes de synthèse.
+- [x] Ajouter les indicateurs réels de pilotage : utilisateurs, collectes, contributions et volumes collectés.
+- [x] Ajouter les vues de supervision des collectes, contributions et avis soumis pour modération.
+- [x] Vérifier les accès, les états vides, la responsivité et les tests de l’espace administrateur.
+- [x] Ajouter des tests d’interface des états vides des vues administratives secondaires.
+- [x] Vérifier les vues administratives secondaires sur mobile après changement d’onglet.
+- [x] Vérifier la vue administrative Collectes sur mobile après changement d’onglet.
+- [x] Vérifier la vue administrative Avis à modérer sur mobile après changement d’onglet.
+- [x] Ajouter les KPI administratifs Revenus, Ventes et Commandes, comparés aux périodes précédentes.
+- [x] Ajouter une vue Sales Overview avec courbe mensuelle et statistiques période courante/annuelle.
+- [x] Ajouter des filtres de période fonctionnels et relier tous les graphiques aux données réelles de contribution.
+- [x] Vérifier les visualisations, états sans activité, responsivité et interactions de la vue principale enrichie.
+- [x] Corriger la largeur de la console administrateur financière sur mobile et revalider son rendu.
+- [x] Corriger la largeur de la console administrateur financière sur mobile et revalider son rendu.
+- [x] Ajouter une infobulle et un effet de survol précis sur la courbe Sales Overview.
+- [x] Rendre cohérentes les actions de navigation et les boutons de la console administrateur.
+- [x] Tester les interactions de survol, de filtre et de navigation de la console administrateur.
+- [x] Préparer l’intégration pawaPay sandbox et documenter les paramètres de paiement requis.
+- [x] Ajouter un cycle de vie de paiement sécurisé aux contributions : création, attente, réussite ou échec.
+- [x] Connecter l’initiation Mobile Money pawaPay sandbox avec les clés fournies.
+- [x] Vérifier les statuts de paiement et les mises à jour de montants collectés sans doublons.
+- [x] Tester le parcours de paiement sandbox et les états d’erreur associés.
+- [x] Tester un dépôt pawaPay sandbox en échec avec un numéro officiel et vérifier son statut final FAILED.
+- [x] Couvrir la propagation d’un échec pawaPay jusqu’au message utilisateur, sans comptabilisation de la contribution.
+- [x] Diagnostiquer pourquoi l’offre Association pour les collectifs ne déclenche pas de souscription.
+- [x] Rendre le parcours d’abonnement Association fonctionnel, avec une action explicite et un retour utilisateur.
+- [x] Ajouter des tests du parcours Association et vérifier sa version responsive.
+- [x] Définir un abonnement Association à 5 000 FCFA réglé par pawaPay, sans dépendance Stripe.
+- [x] Ajouter le suivi idempotent des paiements d’abonnement et l’activation de l’offre uniquement après COMPLETED.
+- [x] Relier « Passer à Association » à un formulaire Mobile Money pawaPay pour les organisateurs connectés.
+- [x] Tester les parcours d’abonnement Association pawaPay en attente, confirmé et refusé.
+- [x] Appliquer l’offre Association active aux commissions, à l’état du plan et aux analyses métier.
+- [x] Ajouter les tests Association de succès et de refus côté interface, avec une vérification responsive authentifiée.
+- [x] Exécuter un dépôt Association sandbox en échec et confirmer le statut final FAILED.
+- [x] Vérifier visuellement la page Association en session organisateur connectée sur desktop et mobile, puis consigner les états du parcours.
+- [x] Auditer le comportement de « Prolonger d’un mois » et garantir un nouveau paiement pawaPay sans activation anticipée.
+- [x] Auditer l’application des commissions Gratuit à 3 % et Association à 0 % sur les nouvelles collectes et les analyses.
+- [x] Corriger les écarts identifiés et ajouter les tests de non-régression des règles tarifaires.
+- [x] Produire un compte-rendu d’audit complet, avec les limites et prérequis de publication.
+- [x] Enregistrer le taux de commission au moment de chaque paiement afin que l’offre Association active s’applique aussi aux collectes existantes.
+- [x] Recenser et documenter les pays, devises et opérateurs Mobile Money pris en charge par pawaPay pour Cotisation+.
+- [x] Remplacer la configuration Côte d’Ivoire fixe par des paramètres de paiement multi-pays validés.
+- [x] Adapter les formulaires de contribution et Association au choix de pays et d’opérateur compatible.
+- [x] Tester les validations et parcours pawaPay multi-pays, puis mettre à jour la documentation de couverture.
+- [x] Auditer explicitement le cycle de récupération des fonds par l’organisateur, les frais, les limites et la réconciliation.
+- [x] Définir une politique multi-devises : devise de collecte, taux de conversion, frais, montant net et information affichée au contributeur.
+- [x] Concevoir le règlement des fonds vers le portefeuille Mobile Money ou compte bancaire vérifié de l’organisateur.
+- [x] Mettre en place un registre de règlement, les contrôles d’éligibilité et la traçabilité des retraits avant tout décaissement réel.
+- [x] Définir le retrait des fonds par Mobile Money pawaPay vers une destination organisateur vérifiée.
+- [x] Ajouter les états de payout, l’immobilisation du solde et la réconciliation callback ou consultation de statut.
+- [x] Construire l’interface organisateur de demande de retrait Mobile Money avec frais et montant net affichés.
+- [x] Valider le payout sandbox, y compris les scénarios refusés, sans déclencher de retrait réel en production.
+- [x] Ajouter une vue administrateur de vérification et d’initiation contrôlée des retraits Mobile Money.
+- [x] Corriger l’affichage du solde disponible et le chargement des portefeuilles Mobile Money vérifiés dans le parcours de retrait.
+- [x] Rendre immédiatement disponible au retrait un paiement pawaPay confirmé, avec contrôle administratif maintenu avant l’envoi du payout.
+- [x] Auditer et corriger le montant net de retrait, les callbacks pawaPay et la vérification opérationnelle des destinations Mobile Money.
+- [x] Valider la livraison effective des callbacks sandbox pawaPay vers Cotisation+ pour un dépôt et un payout, avec une preuve observable de réconciliation.
+- [x] Ajouter un test automatisé du callback payout et documenter que `predict-provider` contrôle la cohérence du numéro, sans prouver la propriété du portefeuille.
+- [x] Vérifier par un test d’intégration observable qu’un callback sandbox livré met à jour l’état local Cotisation+ pour un dépôt et un payout.
+- [x] Vérifier avec une persistance réelle que les callbacks mettent à jour les statuts locaux des dépôts et retraits Cotisation+.
+- [x] Remplacer la confirmation native du bouton d’envoi par une confirmation applicative fiable pour initier un payout sandbox validé.
+- [x] Auditer les parcours organisateur et administrateur afin d’identifier les fonctions de gestion professionnelles manquantes.
+- [x] Ajouter une suppression sécurisée de collecte avec confirmation explicite, contrôle des droits et protection des collectes ayant des paiements ou retraits.
+- [x] Ajouter les outils de gestion prioritaires identifiés par l’audit pour les collectes, leur partage et leur suivi.
+- [x] Ajouter l’édition organisateur des informations essentielles d’une collecte avec contrôles de propriété et validation métier.
+- [x] Ajouter les actions de clôture et de réouverture de collecte afin de contrôler la période de contribution sans supprimer l’historique.
+- [x] Ajouter un partage direct du lien de collecte depuis le tableau de bord organisateur.

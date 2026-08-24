@@ -1,0 +1,1 @@
+ALTER TABLE `collections` ADD `commissionPercent` int DEFAULT 3 NOT NULL;

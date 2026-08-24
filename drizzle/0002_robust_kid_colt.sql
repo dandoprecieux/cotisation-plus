@@ -1,0 +1,1 @@
+ALTER TABLE `collections` ADD `customEventType` varchar(100);

@@ -1,0 +1,20 @@
+# Cloudflare Configuration Variables
+# Copiez ce fichier en .dev.vars et remplissez les valeurs
+
+# Application
+APP_ID=cotisation-plus-production-app
+JWT_SECRET=CHANGE_THIS_TO_A_SECURE_RANDOM_STRING_AT_LEAST_32_CHARS
+
+# Database
+DATABASE_URL=none
+
+# OAuth (will be configured later)
+OAUTH_SERVER_URL=https://api.manus.space
+OWNER_OPEN_ID=admin-cotisation-plus-owner
+
+# API Keys
+EXPAND_CURRENCY_API_KEY=free-rate-api-key-here
+
+# Payment (PawaPay sandbox)
+PAWAPAY_API_TOKEN=pawapay-sandbox-token
+PAWAPAY_BASE_URL=https://api.sandbox.pawapay.io
