@@ -1,9 +1,19 @@
 {
   "version": 2,
   "framework": null,
-  "buildCommand": "pnpm run build && echo 'v4-2026-08-27'",
+  "buildCommand": "pnpm run build",
   "installCommand": "corepack enable && pnpm install --no-frozen-lockfile",
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/api/index.js" }
+  "builds": [
+    {
+      "src": "api/index.js",
+      "use": "@vercel/node",
+      "config": {
+        "includeFiles": ["dist/**/*", "public/**/*", "shared/**/*"]
+      }
+    }
+  ],
+  "routes": [
+    { "src": "/api/(.*)", "dest": "/api/index.js" },
+    { "src": "/(.*)", "dest": "/api/index.js" }
   ]
 }

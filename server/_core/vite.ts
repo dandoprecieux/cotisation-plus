@@ -4,17 +4,14 @@ import { type Server } from "http";
 import { nanoid } from "nanoid";
 import path from "path";
 import superjson from "superjson";
-import { createServer as createViteServer } from "vite";
 import type { HeadMeta } from "../../client/src/ssr/prefetch";
 import { SITE_DESCRIPTION, SITE_NAME } from "../../shared/siteMeta";
-import viteConfig from "../../vite.config";
-import { buildSsrPrefetch } from "./ssrCaller";
 
 const canonicalOrigin = (process.env.CANONICAL_ORIGIN ?? "").replace(/\/+$/, "");
 const configuredSiteName = process.env.SITE_NAME ?? SITE_NAME;
 
 function escapeHtml(value: string) {
-  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  return value.replace(/&/g, String.fromCharCode(38)).replace(/</g, String.fromCharCode(60)).replace(/>/g, String.fromCharCode(62)).replace(/"/g, String.fromCharCode(34)).replace(/'/g, String.fromCharCode(39));
 }
 
 function clamp(value: string, limit: number) {
@@ -48,7 +45,7 @@ export function buildHeadTags(head: HeadMeta) {
 }
 
 export function composeHtml(template: string, appHtml: string, head: HeadMeta, dehydratedState: unknown) {
-  const serialized = JSON.stringify(superjson.serialize(dehydratedState)).replace(/</g, "\\u003c");
+  const serialized = JSON.stringify(superjson.serialize(dehydratedState)).replace(/</g, "\u003c");
   return template
     .replace("</body>", () => `<script>window.__RQ_STATE__ = ${serialized}</script></body>`)
     .replace("<!--app-head-->", () => buildHeadTags(head))
@@ -56,6 +53,10 @@ export function composeHtml(template: string, appHtml: string, head: HeadMeta, d
 }
 
 export async function setupVite(app: Express, server: Server) {
+  const { createServer: createViteServer } = await import("vite");
+  const { default: viteConfig } = await import("../../vite.config");
+  const { buildSsrPrefetch } = await import("./ssrCaller");
+
   const vite = await createViteServer({ ...viteConfig, configFile: false, server: { middlewareMode: true, hmr: { server }, allowedHosts: true }, appType: "custom" });
   app.use(vite.middlewares);
   app.use("*", async (req, res, next) => {
