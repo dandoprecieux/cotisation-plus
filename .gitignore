@@ -128,3 +128,6 @@ client/public/__manus__/debug-collector.js
 # Development secrets
 secrets.json
 secrets.local.json
+
+.vercel
+.env*

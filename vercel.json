@@ -19,11 +19,6 @@
       "dest": "/dist/public/$1"
     }
   ],
-  "functions": {
-    "server/_core/index.ts": {
-      "maxDuration": 10
-    }
-  },
   "env": {
     "NODE_ENV": "production"
   }
