@@ -8,7 +8,7 @@
       "src": "server/_core/index.ts",
       "use": "@vercel/node",
       "config": {
-        "includeFiles": ["dist/public/**/*", "dist/server-ssr/**/*", "shared/**/*", "server/_core/env.ts", "client/src/**/*"]
+        "includeFiles": ["dist/public/**/*", "dist/server-ssr/**/*", "shared/**/*", "client/src/**/*", "client/index.html"]
       }
     }
   ],
