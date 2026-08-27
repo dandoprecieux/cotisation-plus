@@ -1,19 +1,9 @@
 {
   "version": 2,
   "framework": null,
-  "buildCommand": "pnpm run build",
+  "buildCommand": "pnpm run build && echo 'v4-2026-08-27'",
   "installCommand": "corepack enable && pnpm install --no-frozen-lockfile",
-  "builds": [
-    {
-      "src": "vercel-entry.js",
-      "use": "@vercel/node",
-      "config": {
-        "includeFiles": ["dist/**/*", "public/**/*", "shared/**/*"]
-      }
-    }
-  ],
-  "routes": [
-    { "src": "/api/(.*)", "dest": "/vercel-entry.js" },
-    { "src": "/(.*)", "dest": "/vercel-entry.js" }
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/api/index.js" }
   ]
 }
