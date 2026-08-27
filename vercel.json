@@ -5,15 +5,15 @@
   "installCommand": "corepack enable && pnpm install --no-frozen-lockfile",
   "builds": [
     {
-      "src": "server/_core/index.ts",
+      "src": "vercel-entry.js",
       "use": "@vercel/node",
       "config": {
-        "includeFiles": ["dist/public/**/*", "dist/server-ssr/**/*", "shared/**/*", "client/src/**/*", "client/index.html"]
+        "includeFiles": ["dist/**/*", "public/**/*", "shared/**/*"]
       }
     }
   ],
   "routes": [
-    { "src": "/api/(.*)", "dest": "/server/_core/index.ts" },
-    { "src": "/(.*)", "dest": "/server/_core/index.ts" }
+    { "src": "/api/(.*)", "dest": "/vercel-entry.js" },
+    { "src": "/(.*)", "dest": "/vercel-entry.js" }
   ]
 }
