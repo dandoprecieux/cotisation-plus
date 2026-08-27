@@ -78,7 +78,7 @@ export async function setupVite(app: Express, server: Server) {
 }
 
 export function serveStatic(app: Express) {
-  const distPath = process.env.NODE_ENV === "development" ? path.resolve(import.meta.dirname, "../..", "dist", "public") : path.resolve(import.meta.dirname, "public");
+  const distPath = process.env.NODE_ENV === "development" ? path.resolve(import.meta.dirname, "../..", "dist", "public") : path.resolve(import.meta.dirname, "..", "..", "dist", "public");
   if (!fs.existsSync(distPath)) console.error("Could not find the build directory: make sure to build the client first");
   app.use((req, res, next) => {
     if (req.path === "/index.html") return res.redirect(301, "/");

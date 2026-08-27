@@ -1,69 +1,27 @@
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
-import { createServer } from "http";
-import net from "net";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerOAuthRoutes } from "./oauth";
 import { registerStorageProxy } from "./storageProxy";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { registerPawaPayWebhook } from "../pawapayWebhook";
-import { serveStatic, setupVite } from "./vite";
+import { serveStatic } from "./vite";
 
-/**
- * Vérifie si un port est disponible pour utilisation
- */
-function isPortAvailable(port: number): Promise<boolean> {
-  return new Promise(resolve => {
-    const server = net.createServer();
-    server.listen(port, () => {
-      server.close(() => resolve(true));
-    });
-    server.on("error", () => resolve(false));
-  });
-}
+export function createApp() {
+  const app = express();
 
-/**
- * Trouve le premier port disponible à partir d'un port de départ
- */
-async function findAvailablePort(startPort: number = 3000): Promise<number> {
-  for (let port = startPort; port < startPort + 20; port++) {
-    if (await isPortAvailable(port)) {
-      return port;
-    }
-  }
-  throw new Error(`No available port found starting from ${startPort}`);
-}
-
-/**
- * Configure la sécurité CORS pour l'application
- */
-function setupCors(app: express.Express) {
+  // CORS
   const corsOptions = {
     origin: process.env.NODE_ENV === "production"
-      ? undefined // En production, utiliser les origines configurées
-      : [
-          "http://localhost:3000",
-          "http://localhost:5173",
-          ".manuspre.computer",
-          ".manus.computer",
-        ],
+      ? true
+      : ["http://localhost:3000", "http://localhost:5173", ".manuspre.computer", ".manus.computer"],
     credentials: true,
   };
   app.use(cors(corsOptions));
-}
 
-async function startServer() {
-  const app = express();
-
-  // Configuration CORS
-  setupCors(app);
-
-  const server = createServer(app);
-
-  // Configure body parser - limite de 20MB pour les uploads de fichiers
-  // (réduit de 50MB pour des raisons de sécurité)
+  // Body parsers
   app.use(express.json({ limit: "20mb" }));
   app.use(express.urlencoded({ limit: "20mb", extended: true }));
 
@@ -80,20 +38,41 @@ async function startServer() {
     })
   );
 
-  // développement mode utilise Vite, production mode utilise des fichiers statiques
-  if (process.env.NODE_ENV === "development") {
-    await setupVite(app, server);
-  } else {
+  // Static files in production
+  if (process.env.NODE_ENV === "production") {
     serveStatic(app);
   }
 
-  const preferredPort = parseInt(process.env.PORT || "3000");
-  const port = await findAvailablePort(preferredPort);
+  return app;
+}
 
-  if (port !== preferredPort) {
-    console.log(`Port ${preferredPort} is busy, using port ${port} instead`);
+// Vercel serverless function export
+export default createApp();
+
+// Standalone server mode (local dev)
+async function startServer() {
+  const app = createApp();
+  const { createServer } = await import("http");
+  const net = await import("net");
+
+  function isPortAvailable(port: number): Promise<boolean> {
+    return new Promise(resolve => {
+      const server = net.createServer();
+      server.listen(port, () => { server.close(() => resolve(true)); });
+      server.on("error", () => resolve(false));
+    });
   }
 
+  async function findAvailablePort(startPort: number = 3000): Promise<number> {
+    for (let port = startPort; port < startPort + 20; port++) {
+      if (await isPortAvailable(port)) return port;
+    }
+    throw new Error("No available port found");
+  }
+
+  const server = createServer(app);
+  const preferredPort = parseInt(process.env.PORT || "3000");
+  const port = await findAvailablePort(preferredPort);
   server.listen(port, () => {
     console.log(`Server running on http://localhost:${port}/`);
   });

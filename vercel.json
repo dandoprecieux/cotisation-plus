@@ -1,26 +1,19 @@
 {
   "version": 2,
+  "framework": null,
+  "buildCommand": "pnpm run build",
+  "installCommand": "corepack enable && pnpm install --no-frozen-lockfile",
   "builds": [
     {
       "src": "server/_core/index.ts",
       "use": "@vercel/node",
       "config": {
-        "includeFiles": ["shared/**/*", "server/_core/env.ts"]
+        "includeFiles": ["dist/public/**/*", "dist/server-ssr/**/*", "shared/**/*", "server/_core/env.ts", "client/src/**/*"]
       }
     }
   ],
-  "installCommand": "corepack enable && pnpm install --no-frozen-lockfile",
   "routes": [
-    {
-      "src": "/api/(.*)",
-      "dest": "/server/_core/index.ts"
-    },
-    {
-      "src": "/(.*)",
-      "dest": "/dist/public/$1"
-    }
-  ],
-  "env": {
-    "NODE_ENV": "production"
-  }
+    { "src": "/api/(.*)", "dest": "/server/_core/index.ts" },
+    { "src": "/(.*)", "dest": "/server/_core/index.ts" }
+  ]
 }
