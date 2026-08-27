@@ -4,7 +4,7 @@ type ExchangeRatePayload = { result?: string; conversion_rates?: Record<string, 
 
 export type ExchangeQuote = {
   sourceCurrency: string;
-  targetCurrency: "XOF";
+  targetCurrency: string;
   sourceAmount: number;
   targetAmount: number;
   rate: number;
