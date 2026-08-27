@@ -4,5 +4,5 @@ export { COOKIE_NAME, ONE_YEAR_MS };
 
 // Redirect to the Cloudflare Worker auth endpoint for Google login via Supabase
 export const startLogin = () => {
-  window.location.href = "/api/auth/login";
+  window.location.href = "https://cotisation-plus.dahoundoprecieux414.workers.dev/api/auth/login";
 };
