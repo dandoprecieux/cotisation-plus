@@ -10,10 +10,15 @@
       "config": {
         "includeFiles": ["dist/**/*", "public/**/*", "shared/**/*"]
       }
+    },
+    {
+      "src": "public/**/*",
+      "use": "@vercel/static"
     }
   ],
   "routes": [
     { "src": "/api/auth/(.*)", "dest": "https://cotisation-plus.dahoundoprecieux414.workers.dev/api/auth/$1" },
-    { "src": "/api/(.*)", "dest": "/api/index.js" }
+    { "src": "/api/(.*)", "dest": "/api/index.js" },
+    { "src": "/(.*)", "dest": "/public/$1" }
   ]
 }
