@@ -9,6 +9,7 @@
       }
     }
   ],
+  "installCommand": "corepack enable && pnpm install --no-frozen-lockfile",
   "routes": [
     {
       "src": "/api/(.*)",
