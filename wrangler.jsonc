@@ -1,44 +1,32 @@
 {
   "name": "cotisation-plus",
   "main": "server/worker.ts",
-  "account_id": "YOUR_ACCOUNT_ID",
+  "account_id": "bbecb68974d4ea1bed774f0d207d64ae",
   "compatibility_date": "2025-01-01",
   "compatibility_flags": [
-    "nodejs_compat",
-    "nodejs_compat_promises"
+    "nodejs_compat"
   ],
   "vars": {
     "APP_ID": "cotisation-plus",
     "OAUTH_SERVER_URL": "https://api.manus.space",
-    "SUPABASE_URL": "https://YOUR_PROJECT.supabase.co",
-    "SUPABASE_ANON_KEY": "YOUR_ANON_KEY"
+    "SUPABASE_URL": "https://dvtpudfbciedywsgrpjj.supabase.co",
+    "SUPABASE_ANON_KEY": "sb_publishable_KJPPyOpzuNAnPKVu1avm5Q_fIp98gbm"
   },
   "kv_namespaces": [
     {
       "binding": "AUTH_KV",
-      "preview_id": "auth-kv-preview",
-      "id": "auth-kv-production"
+      "id": "00c8fb4d6bac4732b6c2fa052b76528c"
     },
     {
       "binding": "SESSIONS_KV",
-      "preview_id": "sessions-kv-preview",
-      "id": "sessions-kv-production"
+      "id": "2a47d9f7d83f4e5da6368715fbed4e3c"
     }
   ],
   "d1_databases": [
     {
       "binding": "DB",
-      "preview_id": "cotisation-plus-db-preview",
-      "id": "cotisation-plus-db-production"
+      "database_name": "cotisation-plus",
+      "database_id": "b9e70e16-9316-4e16-b0b2-9168d73067de"
     }
   ],
-  "r2_buckets": [
-    {
-      "binding": "R2_BUCKET",
-      "preview_id": "cotisation-plus-files-preview"
-    }
-  ],
-  "migrations": {
-    "directory": "d1_migrations"
   }
-}
