@@ -78,7 +78,7 @@ export async function setupVite(app: Express, server: Server) {
 }
 
 export function serveStatic(app: Express) {
-  const distPath = process.env.NODE_ENV === "development" ? path.resolve(import.meta.dirname, "../..", "dist", "public") : path.resolve(import.meta.dirname, "..", "..", "dist", "public");
+  const distPath = path.resolve(import.meta.dirname, "..", "..", "public");
   if (!fs.existsSync(distPath)) console.error("Could not find the build directory: make sure to build the client first");
   app.use((req, res, next) => {
     if (req.path === "/index.html") return res.redirect(301, "/");
@@ -88,18 +88,8 @@ export function serveStatic(app: Express) {
   app.use(express.static(distPath, { index: false, redirect: false }));
   app.use("*", async (req, res) => {
     const templatePath = path.resolve(distPath, "index.html");
-    try {
-      const template = await fs.promises.readFile(templatePath, "utf-8");
-      const serverEntry = path.resolve(import.meta.dirname, "server-ssr", "entry-server.js");
-      const { render } = await import(serverEntry);
-      const prefetch = await buildSsrPrefetch(req, res);
-      const { html, dehydratedState, head } = await render(req.originalUrl, prefetch);
-      res.status(head.notFound ? 404 : 200).set("Cache-Control", "no-cache").type("html").end(composeHtml(template, html, head, dehydratedState));
-    } catch (error) {
-      console.error("[SSR] render failed, serving shell:", error);
-      const template = await fs.promises.readFile(templatePath, "utf-8");
-      const fallback: HeadMeta = { title: configuredSiteName, description: SITE_DESCRIPTION };
-      res.status(200).set("Cache-Control", "no-cache").type("html").end(composeHtml(template, "", fallback, {}));
-    }
+    const template = await fs.promises.readFile(templatePath, "utf-8");
+    const fallback: HeadMeta = { title: configuredSiteName, description: SITE_DESCRIPTION };
+    res.status(200).set("Cache-Control", "no-cache").type("html").end(composeHtml(template, "", fallback, {}));
   });
 }
