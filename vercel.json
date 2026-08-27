@@ -3,7 +3,7 @@
   "builds": [
     {
       "src": "server/_core/index.ts",
-      "lib": "nodejs",
+      "use": "@vercel/node",
       "config": {
         "includeFiles": ["shared/**/*", "server/_core/env.ts"]
       }
