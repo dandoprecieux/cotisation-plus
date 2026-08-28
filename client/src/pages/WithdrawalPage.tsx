@@ -5,15 +5,16 @@ import { Landmark, LoaderCircle, ShieldCheck, Smartphone, WalletCards } from "lu
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useLocation, useRoute } from "wouter";
-import { trpc } from "@/lib/trpc";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { api } from "@/lib/api";
 
 export default function WithdrawalPage() {
   const [, params] = useRoute("/retraits/:slug");
   const [, setLocation] = useLocation();
   const slug = params?.slug ?? "";
-  const utils = trpc.useUtils();
-  const overview = trpc.withdrawals.overview.useQuery({ slug }, { enabled: Boolean(slug) });
-  const options = trpc.payments.options.useQuery({ operationType: "PAYOUT" });
+  const queryClient = useQueryClient();
+  const overview = useQuery({ queryKey: ["withdrawal-overview", slug], queryFn: () => api.getWithdrawals(), enabled: Boolean(slug) });
+  const options = useQuery({ queryKey: ["payment-options"], queryFn: () => api.getPaymentOptions() });
   const [country, setCountry] = useState("");
   const [provider, setProvider] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -37,12 +38,14 @@ export default function WithdrawalPage() {
     if (destinationId && !verified.some((destination) => destination.id === destinationId)) setDestinationId(null);
   }, [overview.data?.destinations, destinationId]);
 
-  const registerDestination = trpc.withdrawals.registerDestination.useMutation({
-    onSuccess: () => { toast.success("Numéro validé avec pawaPay. Il est prêt pour le contrôle administratif du payout."); setPhoneNumber(""); utils.withdrawals.overview.invalidate({ slug }); },
+  const registerDestination = useMutation({
+    mutationFn: (data: unknown) => api.registerMobileMoneyDestination(data),
+    onSuccess: () => { toast.success("Numéro validé avec pawaPay. Il est prêt pour le contrôle administratif du payout."); setPhoneNumber(""); queryClient.invalidateQueries({ queryKey: ["withdrawal-overview", slug] }); },
     onError: (error) => toast.error(error.message),
   });
-  const requestWithdrawal = trpc.withdrawals.request.useMutation({
-    onSuccess: () => { toast.success("Demande de retrait enregistrée pour contrôle."); setAmount(""); utils.withdrawals.overview.invalidate({ slug }); },
+  const requestWithdrawal = useMutation({
+    mutationFn: (data: unknown) => api.requestWithdrawal(data),
+    onSuccess: () => { toast.success("Demande de retrait enregistrée pour contrôle."); setAmount(""); queryClient.invalidateQueries({ queryKey: ["withdrawal-overview", slug] }); },
     onError: (error) => toast.error(error.message),
   });
 
@@ -55,8 +58,10 @@ export default function WithdrawalPage() {
   const grossConfirmedAmount = overview.data.grossConfirmedAmount ?? overview.data.availableBalance;
   const platformCommissionAmount = overview.data.platformCommissionAmount ?? 0;
   const reservedWithdrawalAmount = overview.data.reservedWithdrawalAmount ?? 0;
-  const safetyHoldMessage = overview.data.safetyHoldCount > 0
-    ? `${formatFcfa(overview.data.safetyHoldAmount)} provenant de ${overview.data.safetyHoldCount} contribution${overview.data.safetyHoldCount > 1 ? "s" : ""} confirmée${overview.data.safetyHoldCount > 1 ? "s" : ""} reste temporairement bloqué${overview.data.safetyHoldCount > 1 ? "s" : ""} pendant la période de sécurité. Disponibilité prévue le ${new Date(overview.data.nextAvailableAt!).toLocaleDateString("fr-FR", { day: "2-digit", month: "long", hour: "2-digit", minute: "2-digit" })}.`
+  const safetyHoldCount = overview.data.safetyHoldCount ?? 0;
+  const safetyHoldAmount = overview.data.safetyHoldAmount ?? 0;
+  const safetyHoldMessage = safetyHoldCount > 0
+    ? `${formatFcfa(safetyHoldAmount)} provenant de ${safetyHoldCount} contribution${safetyHoldCount > 1 ? "s" : ""} confirmée${safetyHoldCount > 1 ? "s" : ""} reste temporairement bloqué${safetyHoldCount > 1 ? "s" : ""} pendant la période de sécurité. Disponibilité prévue le ${new Date(overview.data.nextAvailableAt!).toLocaleDateString("fr-FR", { day: "2-digit", month: "long", hour: "2-digit", minute: "2-digit" })}.`
     : overview.data.availableBalance === 0
       ? "Aucun fonds confirmé et éligible au retrait pour le moment. Une contribution devient disponible 24 heures après sa confirmation pawaPay."
       : null;

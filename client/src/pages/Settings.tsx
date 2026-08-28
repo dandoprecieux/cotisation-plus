@@ -2,20 +2,23 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { trpc } from "@/lib/trpc";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { api } from "@/lib/api";
 import { Eye, MessageSquareText, Save, ShieldCheck, UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 export default function Settings() {
   const { user } = useAuth();
-  const settingsQuery = trpc.settings.mine.useQuery();
-  const updateSettings = trpc.settings.update.useMutation({
+  const queryClient = useQueryClient();
+  const settingsQuery = useQuery({ queryKey: ["settings"], queryFn: () => api.getSettings() });
+  const updateSettings = useMutation({
+    mutationFn: (data: unknown) => api.updateSettings(data),
     onSuccess: () => {
       toast.success("Vos préférences de visibilité ont été enregistrées.");
-      settingsQuery.refetch();
+      queryClient.invalidateQueries({ queryKey: ["settings"] });
     },
-    onError: (error) => toast.error(error.message || "Impossible d’enregistrer les préférences."),
+    onError: (error: any) => toast.error(error.message || "Impossible d'enregistrer les préférences."),
   });
   const [showContributorList, setShowContributorList] = useState(true);
   const [showContributionMessages, setShowContributionMessages] = useState(true);

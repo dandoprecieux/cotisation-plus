@@ -1,50 +1,48 @@
-import { startLogin } from "@/const";
-import { trpc } from "@/lib/trpc";
-import { TRPCClientError } from "@trpc/client";
-import { useCallback, useEffect, useMemo } from "react";
+import { useEffect, useMemo, useCallback, useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { api } from "@/lib/api";
+import type { User } from "@/lib/api";
 
-type UseAuthOptions = {
-  redirectOnUnauthenticated?: boolean;
-  redirectPath?: string;
-};
+export function useAuth() {
+  const queryClient = useQueryClient();
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
 
-export function useAuth(options?: UseAuthOptions) {
-  const { redirectOnUnauthenticated = false, redirectPath } = options ?? {};
-  const utils = trpc.useUtils();
-  const meQuery = trpc.auth.me.useQuery(undefined, { retry: false, refetchOnWindowFocus: false });
-  const logoutMutation = trpc.auth.logout.useMutation({ onSuccess: () => utils.auth.me.setData(undefined, null) });
+  const meQuery = useQuery({
+    queryKey: ["auth", "me"],
+    queryFn: () => api.me(),
+    retry: false,
+    refetchOnWindowFocus: true,
+    enabled: typeof window !== "undefined",
+  });
+
+  useEffect(() => {
+    setLoading(meQuery.isLoading);
+    setUser(meQuery.data ?? null);
+  }, [meQuery.data, meQuery.isLoading]);
+
+  const logoutMutation = useMutation({
+    mutationFn: () => api.logout(),
+    onSuccess: () => {
+      setUser(null);
+      queryClient.clear();
+    },
+  });
 
   const logout = useCallback(async () => {
-    try {
-      await logoutMutation.mutateAsync();
-    } catch (error: unknown) {
-      if (error instanceof TRPCClientError && error.data?.code === "UNAUTHORIZED") return;
-      throw error;
-    } finally {
-      try { sessionStorage.removeItem("manus-cookie"); } catch {}
-      utils.auth.me.setData(undefined, null);
-      await utils.auth.me.invalidate();
-    }
-  }, [logoutMutation, utils]);
+    await logoutMutation.mutateAsync();
+  }, [logoutMutation]);
 
-  const state = useMemo(() => ({
-    user: meQuery.data ?? null,
-    loading: meQuery.isLoading || logoutMutation.isPending,
-    error: meQuery.error ?? logoutMutation.error ?? null,
-    isAuthenticated: Boolean(meQuery.data),
-  }), [meQuery.data, meQuery.error, meQuery.isLoading, logoutMutation.error, logoutMutation.isPending]);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    try { localStorage.setItem("manus-runtime-user-info", JSON.stringify(meQuery.data)); } catch {}
-  }, [meQuery.data]);
-
-  useEffect(() => {
-    if (!redirectOnUnauthenticated || meQuery.isLoading || logoutMutation.isPending || state.user || typeof window === "undefined") return;
-    if (redirectPath && window.location.pathname === redirectPath) return;
-    if (redirectPath) window.location.href = redirectPath;
-    else startLogin();
-  }, [redirectOnUnauthenticated, redirectPath, logoutMutation.isPending, meQuery.isLoading, state.user]);
+  const isAuthenticated = Boolean(user);
+  const state = useMemo(
+    () => ({
+      user,
+      loading,
+      error: meQuery.error ?? logoutMutation.error ?? null,
+      isAuthenticated,
+    }),
+    [user, loading, meQuery.error, logoutMutation.error, isAuthenticated]
+  );
 
   return { ...state, refresh: () => meQuery.refetch(), logout };
 }

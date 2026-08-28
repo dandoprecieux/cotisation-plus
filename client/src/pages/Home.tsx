@@ -2,7 +2,8 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { Logo } from "@/components/Logo";
 import { MoneyProgress } from "@/components/MoneyProgress";
 import { Reveal } from "@/components/Reveal";
-import { trpc } from "@/lib/trpc";
+import { useQuery } from "@tanstack/react-query";
+import { api, type Testimonial } from "@/lib/api";
 import { EVENT_LABELS, formatFcfa } from "@shared/collection";
 import { PRICING_PLANS } from "@shared/pricing";
 import {
@@ -43,7 +44,7 @@ export default function Home() {
   const [, setLocation] = useLocation();
   const scrollToHow = useScrollTo("comment-ca-marche");
   const scrollToPricing = useScrollTo("tarifs");
-  const testimonialsQuery = trpc.testimonials.published.useQuery();
+  const testimonialsQuery = useQuery({ queryKey: ["testimonials"], queryFn: () => api.getPublishedTestimonials() });
 
   const goToCreation = () => {
     if (isAuthenticated) {
@@ -168,7 +169,7 @@ export default function Home() {
           </div>
         </section></Reveal>
 
-        <Reveal className="landing-section-reveal"><section className="testimonials-section"><div className="section-shell"><div className="testimonials-heading"><div><div className="eyebrow eyebrow-coral">Retours de la communauté</div><h2>Des avis qui viennent de vraies expériences.</h2><p>Chaque retour affiché provient d’un organisateur et passe par une vérification avant publication.</p></div><button type="button" className="text-action text-action-dark" onClick={goToExperience}>Partager mon expérience <ArrowRight size={17} /></button></div>{testimonialsQuery.isLoading ? <div className="testimonials-loading"><span /><span /><span /></div> : testimonialsQuery.data?.length ? <div className="testimonials-grid">{testimonialsQuery.data.map((testimonial) => <article className="testimonial-card" key={testimonial.id}><div className="testimonial-stars" aria-label={`${testimonial.rating} étoiles sur 5`}>{Array.from({ length: testimonial.rating }).map((_, index) => <Star key={index} size={15} fill="currentColor" />)}</div><p>“{testimonial.message}”</p><footer><span className="testimonial-avatar">CO</span><div><strong>Organisateur vérifié</strong><small>Retour modéré</small></div></footer></article>)}</div> : <div className="testimonials-empty"><MessageSquareText size={24} /><div><h3>Votre retour peut être le premier.</h3><p>Partagez votre expérience après avoir organisé une collecte. Aucun avis n’est inventé ni affiché sans vérification.</p></div><button type="button" className="button button-outline" onClick={goToExperience}>Donner mon avis</button></div>}</div></section></Reveal>
+        <Reveal className="landing-section-reveal"><section className="testimonials-section"><div className="section-shell"><div className="testimonials-heading"><div><div className="eyebrow eyebrow-coral">Retours de la communauté</div><h2>Des avis qui viennent de vraies expériences.</h2><p>Chaque retour affiché provient d’un organisateur et passe par une vérification avant publication.</p></div><button type="button" className="text-action text-action-dark" onClick={goToExperience}>Partager mon expérience <ArrowRight size={17} /></button></div>{testimonialsQuery.isLoading ? <div className="testimonials-loading"><span /><span /><span /></div> : testimonialsQuery.data?.length ? <div className="testimonials-grid">{testimonialsQuery.data.map((testimonial: Testimonial) => <article className="testimonial-card" key={testimonial.id}><div className="testimonial-stars" aria-label={`${testimonial.rating} étoiles sur 5`}>{Array.from({ length: testimonial.rating }).map((_, index) => <Star key={index} size={15} fill="currentColor" />)}</div><p>“{testimonial.message}”</p><footer><span className="testimonial-avatar">CO</span><div><strong>Organisateur vérifié</strong><small>Retour modéré</small></div></footer></article>)}</div> : <div className="testimonials-empty"><MessageSquareText size={24} /><div><h3>Votre retour peut être le premier.</h3><p>Partagez votre expérience après avoir organisé une collecte. Aucun avis n’est inventé ni affiché sans vérification.</p></div><button type="button" className="button button-outline" onClick={goToExperience}>Donner mon avis</button></div>}</div></section></Reveal>
 
         <Reveal className="landing-section-reveal"><section className="cta-section section-shell"><div><span className="cta-stamp"><HeartHandshake size={20} /></span><h2>La prochaine collecte peut commencer maintenant.</h2><p>Donnez à votre famille un endroit simple pour se mobiliser.</p></div><button type="button" className="button button-light" onClick={goToCreation}>Créer une collecte gratuite <ArrowRight size={18} /></button></section></Reveal>
       </main>

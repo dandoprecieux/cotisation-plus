@@ -1,0 +1,11 @@
+{
+  "rewrites": [
+    { "source": "/api/oauth/callback", "destination": "/api/oauth/callback" },
+    { "source": "/api/:path*", "destination": "https://cotisation-plus.dahoundoprecieux414.workers.dev/api/:path*" }
+  ],
+  "build": {
+    "env": {
+      "VITE_WORKER_URL": "https://cotisation-plus.dahoundoprecieux414.workers.dev"
+    }
+  }
+}

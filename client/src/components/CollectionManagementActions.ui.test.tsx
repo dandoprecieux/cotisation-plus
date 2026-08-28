@@ -10,14 +10,13 @@ const mocks = vi.hoisted(() => ({
   invalidateDetail: vi.fn(),
 }));
 
-vi.mock("@/lib/trpc", () => ({ trpc: {
-  useUtils: () => ({ collections: { mine: { invalidate: mocks.invalidateMine }, detail: { invalidate: mocks.invalidateDetail } } }),
-  collections: {
-    update: { useMutation: () => ({ isPending: false, mutate: mocks.update }) },
-    setStatus: { useMutation: () => ({ isPending: false, mutate: mocks.setStatus }) },
-    delete: { useMutation: () => ({ isPending: false, mutate: mocks.remove }) },
+vi.mock("@/lib/api", () => ({
+  api: {
+    updateCollection: { useMutation: () => ({ isPending: false, mutate: mocks.update }) },
+    setCollectionStatus: { useMutation: () => ({ isPending: false, mutate: mocks.setStatus }) },
+    deleteCollection: { useMutation: () => ({ isPending: false, mutate: mocks.remove }) },
   },
-} }));
+}));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 import { CollectionManagementActions } from "./CollectionManagementActions";

@@ -2,7 +2,8 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { startLogin } from "@/const";
-import { trpc } from "@/lib/trpc";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { api } from "@/lib/api";
 import { PRICING_PLANS } from "@shared/pricing";
 import { ArrowLeft, CheckCircle2, Clock3, ShieldCheck, Smartphone, UsersRound, XCircle } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -12,7 +13,7 @@ import { useLocation } from "wouter";
 export default function AssociationSubscription() {
   const { isAuthenticated, loading } = useAuth();
   const [, setLocation] = useLocation();
-  const utils = trpc.useUtils();
+  const queryClient = useQueryClient();
   const [phoneNumber, setPhoneNumber] = useState("");
   const [country, setCountry] = useState("");
   const [provider, setProvider] = useState("");
@@ -21,14 +22,15 @@ export default function AssociationSubscription() {
   const [failureMessage, setFailureMessage] = useState<string | null>(null);
   const [confirmedEndsAt, setConfirmedEndsAt] = useState<Date | string | null>(null);
   const [renewalMode, setRenewalMode] = useState(false);
-  const subscriptionQuery = trpc.subscriptions.mine.useQuery(undefined, { enabled: isAuthenticated });
-  const paymentOptions = trpc.payments.options.useQuery({ operationType: "DEPOSIT" });
-  const countries = useMemo(() => Array.from(new Map((paymentOptions.data ?? []).map((item) => [item.country, item])).values()), [paymentOptions.data]);
+  const subscriptionQuery = useQuery({ queryKey: ["subscriptions"], queryFn: () => api.getMySubscriptions(), enabled: isAuthenticated });
+  const paymentOptions = useQuery({ queryKey: ["payment-options"], queryFn: () => api.getPaymentOptions() });
+  const countries = useMemo(() => Array.from(new Map((paymentOptions.data ?? []).map((item: any) => [item.country, item])).values()), [paymentOptions.data]);
   const selectedCountry = country || countries[0]?.country || "";
-  const countryOptions = useMemo(() => (paymentOptions.data ?? []).filter((item) => item.country === selectedCountry), [paymentOptions.data, selectedCountry]);
-  const selectedOption = useMemo(() => countryOptions.find((item) => item.provider === provider) ?? countryOptions[0], [countryOptions, provider]);
-  const initiate = trpc.subscriptions.initiateAssociationPawaPay.useMutation({
-    onSuccess: (subscription) => {
+  const countryOptions = useMemo(() => (paymentOptions.data ?? []).filter((item: any) => item.country === selectedCountry), [paymentOptions.data, selectedCountry]);
+  const selectedOption = useMemo(() => countryOptions.find((item: any) => item.provider === provider) ?? countryOptions[0], [countryOptions, provider]);
+  const initiate = useMutation({
+    mutationFn: (data: unknown) => api.initiateSubscription(data),
+    onSuccess: (subscription: any) => {
       setDepositId(subscription.depositId);
       setPaymentState(subscription.status);
       setFailureMessage(subscription.failureMessage ?? null);
@@ -36,13 +38,18 @@ export default function AssociationSubscription() {
       if (subscription.status === "active") {
         setRenewalMode(false);
         toast.success("Votre offre Association est activée pour un mois.");
-        utils.subscriptions.mine.invalidate();
-      } else if (subscription.status === "failed") toast.error(subscription.failureMessage || "Le paiement de l’abonnement a été refusé.");
-      else toast.message("Confirmez l’autorisation de 5 000 FCFA sur votre téléphone.");
+        queryClient.invalidateQueries({ queryKey: ["subscriptions"] });
+      } else if (subscription.status === "failed") toast.error(subscription.failureMessage || "Le paiement de l'abonnement a été refusé.");
+      else toast.message("Confirmez l'autorisation de 5 000 FCFA sur votre téléphone.");
     },
-    onError: (error) => toast.error(error.message),
+    onError: (error: any) => toast.error(error.message),
   });
-  const statusQuery = trpc.subscriptions.associationPaymentStatus.useQuery({ depositId: depositId ?? "00000000-0000-4000-8000-000000000000" }, { enabled: false, retry: false });
+  const statusQuery = useQuery({
+    queryKey: ["deposit-status", depositId ?? ""],
+    queryFn: () => fetch(`/api/payments/deposits/${depositId}`).then(r => r.json() as Promise<any>),
+    enabled: false,
+    retry: false,
+  });
 
   const verifyPayment = async () => {
     const result = await statusQuery.refetch();
@@ -53,8 +60,8 @@ export default function AssociationSubscription() {
     if (result.data.status === "active") {
       setRenewalMode(false);
       toast.success("Votre offre Association est activée pour un mois.");
-      utils.subscriptions.mine.invalidate();
-    } else if (result.data.status === "failed") toast.error(result.data.failureMessage || "Le paiement de l’abonnement a été refusé.");
+      queryClient.invalidateQueries({ queryKey: ["subscriptions"] });
+    } else if (result.data.status === "failed") toast.error(result.data.failureMessage || "Le paiement de l'abonnement a été refusé.");
     else toast.message("Le paiement est toujours en cours. Réessayez dans un instant.");
   };
 
@@ -69,7 +76,7 @@ export default function AssociationSubscription() {
     return <div className="public-loading"><Logo /><span>Connexion à votre espace organisateur…</span></div>;
   }
 
-  const activeSubscription = subscriptionQuery.data?.isActive ? { ...subscriptionQuery.data, endsAt: subscriptionQuery.data.activeEndsAt ?? subscriptionQuery.data.endsAt } : null;
+  const activeSubscription = subscriptionQuery.data?.status === "active" ? subscriptionQuery.data : null;
   const activeEndsAt = paymentState === "active" ? confirmedEndsAt : activeSubscription?.endsAt;
   const isAssociationActive = !renewalMode && (paymentState === "active" || Boolean(activeSubscription));
   const resetPayment = (forRenewal = false) => { setDepositId(null); setPaymentState(null); setFailureMessage(null); setConfirmedEndsAt(null); setRenewalMode(forRenewal); };

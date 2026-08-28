@@ -6,7 +6,7 @@ const mocks = vi.hoisted(() => ({ setLocation: vi.fn(), startLogin: vi.fn() }));
 
 vi.mock("@/_core/hooks/useAuth", () => ({ useAuth: () => ({ isAuthenticated: true }) }));
 vi.mock("@/const", () => ({ startLogin: mocks.startLogin }));
-vi.mock("@/lib/trpc", () => ({ trpc: { testimonials: { published: { useQuery: () => ({ data: [], isLoading: false }) } } } }));
+vi.mock("@/lib/api", () => ({ api: { getPublishedTestimonials: () => Promise.resolve([]) } }));
 vi.mock("@/components/Logo", () => ({ Logo: () => <span>Cotisation+</span> }));
 vi.mock("@/components/MoneyProgress", () => ({ MoneyProgress: () => <span>Progression</span> }));
 vi.mock("@/components/Reveal", () => ({ Reveal: ({ children }: { children: React.ReactNode }) => <>{children}</> }));

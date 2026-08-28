@@ -1,24 +1,11 @@
 {
-  "version": 2,
-  "framework": null,
-  "buildCommand": "pnpm run build",
-  "installCommand": "corepack enable && pnpm install --no-frozen-lockfile",
   "builds": [
-    {
-      "src": "api/index.js",
-      "use": "@vercel/node",
-      "config": {
-        "includeFiles": ["dist/**/*", "public/**/*", "shared/**/*"]
-      }
-    },
-    {
-      "src": "public/**/*",
-      "use": "@vercel/static"
-    }
+    { "src": "package.json", "use": "@vercel/static-build", "config": { "distDir": "public" } },
+    { "src": "api/**", "use": "@vercel/node" }
   ],
-  "routes": [
-    { "src": "/api/auth/(.*)", "dest": "https://cotisation-plus.dahoundoprecieux414.workers.dev/api/auth/$1" },
-    { "src": "/api/(.*)", "dest": "/api/index.js" },
-    { "src": "/(.*)", "dest": "/public/$1" }
+  "rewrites": [
+    { "source": "/api/oauth/callback", "destination": "/api/oauth/callback" },
+    { "source": "/api/:path*", "destination": "https://cotisation-plus.dahoundoprecieux414.workers.dev/api/:path*" },
+    { "source": "/((?!api).*)", "destination": "/index.html" }
   ]
 }

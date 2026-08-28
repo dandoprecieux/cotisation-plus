@@ -10,9 +10,9 @@ Cotisation+ est une plateforme de collecte de fonds pour associations et événe
 ## 🎯 Fonctionnalités
 
 - **Création de campagnes** : Organisation d'événements (mariages, baptêmes, dot, etc.)
-- **Paiements sécurisés** : Intégration PawaPay pour paiements mobiles
+- **Paiements sécurisés** : Intégration PawaPay pour paiements mobiles (sandbox)
 - **Gestion des contributions** : Suivi des dons et des dons-partenaires
-- **Authentification sécurisée** : Auth.js + Supabase Auth
+- **Authentification sécurisée** : Supabase Auth (OAuth Google) via le Worker
 - **Base de données cloud** : Cloudflare D1 (SQLite)
 
 ## 🏗️ Architecture
@@ -22,20 +22,16 @@ Cotisation+ est une plateforme de collecte de fonds pour associations et événe
 │                    Cloudflare Workers                      │
 │                                                            │
 │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐      │
-│  │   API       │  │ tRPC        │  │  Webhooks   │      │
-│  │   Routes    │  │ Endpooints  │  │  Handlers   │      │
+│  │   API       │  │  Webhooks   │  │  Sessions   │      │
+│  │   Routes    │  │  pawaPay    │  │  (KV)       │      │
 │  └─────────────┘  └─────────────┘  └─────────────┘      │
 │                                                           │
 │  ┌─────────────────────────────────────────────────────┐  │
 │  │              Cloudflare D1 (SQLite)                 │  │
-│  │  Tables: users, collections, contributions,       │  │
-│  │          payments, subscriptions, withdrawals   │  │
+│  │  users, collections, contributions, collections     │  │
+│  │  pawaPayments, associationSubscriptions,            │  │
+│  │  collectionWithdrawals, testimonials                 │  │
 │  └─────────────────────────────────────────────────────┘  │
-│                                                           │
-│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐      │
-│  │   KV Store  │  │   Alerts    │  │   Queues    │      │
-│  │   (Session) │  │  (Email)    │  │  (Tasks)    │      │
-│  └─────────────┘  └─────────────┘  └─────────────┘      │
 └─────────────────────────────────────────────────────────────┘
                               │
                               ▼
@@ -46,6 +42,11 @@ Cotisation+ est une plateforme de collecte de fonds pour associations et événe
 │  │   Auth      │  │   Forms     │  │   Display   │      │
 │  │  (Supabase) │  │  (shaddcn)  │  │   (Tarang)  │      │
 │  └─────────────┘  └─────────────┘  └─────────────┘      │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│                Vercel (statique + rewrite /api → Worker)   │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -68,13 +69,15 @@ npm install -g wrangler
 wrangler login
 
 # 3. Configurer les secrets
-wrangler secret put DATABASE_URL
 wrangler secret put SUPABASE_SERVICE_ROLE_KEY
-wrangler secret put JWT_SECRET
-wrangler secret put OAUTH_CLIENT_SECRET
+wrangler secret put PAWAPAY_API_TOKEN
 
 # 4. Déployer
 wrangler deploy
+> Les variables d'environnement (SUPABASE_URL, SUPABASE_ANON_KEY,
+> PAWAPAY_BASE_URL, VITE_WORKER_URL) sont définies dans wrangler.jsonc.
+> Le VITE_WORKER_URL est aussi injecté dans l'environnement de build Vercel
+> via vercel.json.
 ```
 
 ### Configuration D1 (Base de données)
@@ -98,19 +101,18 @@ wrangler d1 migrations list cotisation-plus
 |----------|-------------|---------|
 | `APP_ID` | Identifiant de l'application | `cotisation-plus` |
 | `SUPABASE_URL` | URL du projet Supabase | `https://xxx.supabase.co` |
-| `SUPABASE_ANON_KEY` | Clé publique Supabase | `eyJhb...` |
+| `SUPABASE_ANON_KEY` | Clé publique Supabase | `eyJhbGciOi...` |
+| `PAWAPAY_BASE_URL` | URL pawaPay (sandbox) | `https://api.sandbox.pawapay.io` |
+| `VITE_WORKER_URL` | URL du Worker (frontend) | `https://xxx.workers.dev` |
 | `SUPABASE_SERVICE_ROLE_KEY` | Clé service (secrets) | `eyJhb...` |
-| `DATABASE_URL` | Connexion base de données | `mysql://...` |
-| `OAUTH_SERVER_URL` | Serveur OAuth Manus | `https://api.manus.space` |
 
 ### Secrets Cloudflare
 
 Configurez ces secrets dans le dashboard Cloudflare ou via CLI :
 
 ```bash
-wrangler secret put DATABASE_URL
 wrangler secret put SUPABASE_SERVICE_ROLE_KEY
-wrangler secret put JWT_SECRET
+wrangler secret put PAWAPAY_API_TOKEN
 ```
 
 ## 📁 Structure du projet
@@ -123,15 +125,9 @@ cotisation-plus/
 │   │   ├── pages/            # Pages application
 │   │   └── lib/              # Helpers
 │   └── public/               # Assets statiques
-├── server/                   # Backend Cloudflare Workers
-│   ├── routes/               # Routes API
-│   ├── services/             # Business logic
-│   └── middleware/           # Middleware
-├── d1_migrations/            # Migrations D1
-├── drizzle/                  # Schéma base de données
-├── api/                      # API Routes Vercel
-├── server/_core/             # Code legacy Express
-└── shared/                   # Code partagé
+├── server/                   # Backend Cloudflare Workers (un seul fichier : worker.ts)
+├── api/                      # Fonctions Vercel (rewrite /api → Worker + callback OAuth)
+└── shared/                   # Code partagé (types, utils, consts)
 ```
 
 ## 🌐 Endpoints API

@@ -131,4 +131,3 @@ secrets.local.json
 .vercel
 .env*
 dist/
-public/

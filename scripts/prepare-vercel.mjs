@@ -9,9 +9,4 @@ fs.rmSync(publicDir, { recursive: true, force: true });
 fs.mkdirSync(publicDir, { recursive: true });
 fs.cpSync(path.join(root, "dist", "public"), publicDir, { recursive: true });
 
-// Write vercel-entry.js that imports pre-bundled code
-const entryPath = path.join(root, "vercel-entry.js");
-fs.writeFileSync(entryPath, `import app from "./dist/index.js";
-export default app;
-`);
-console.log("Prepared Vercel deployment: vercel-entry.js + public/");
+console.log("Prepared Vercel deployment: public/");

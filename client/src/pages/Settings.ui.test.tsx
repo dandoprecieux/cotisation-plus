@@ -8,7 +8,12 @@ vi.mock("@/_core/hooks/useAuth", () => ({ useAuth: () => ({ user: { name: "Amina
 vi.mock("@/components/DashboardLayout", () => ({ default: ({ children }: { children: React.ReactNode }) => <main>{children}</main> }));
 vi.mock("@/components/ui/button", () => ({ Button: ({ children, onClick, disabled }: any) => <button type="button" onClick={onClick} disabled={disabled}>{children}</button> }));
 vi.mock("@/components/ui/switch", () => ({ Switch: ({ checked, onCheckedChange, disabled, ...props }: any) => <button type="button" role="switch" aria-checked={checked} onClick={() => onCheckedChange(!checked)} disabled={disabled} {...props} /> }));
-vi.mock("@/lib/trpc", () => ({ trpc: { settings: { mine: { useQuery: () => ({ data: mocks.settings, isLoading: false, refetch: mocks.refetch }) }, update: { useMutation: (options: any) => ({ isPending: mocks.pending, mutate: (input: unknown) => { mocks.mutate(input); if (mocks.fail) options.onError(new Error("Échec de sauvegarde")); else options.onSuccess(); } }) } } } }));
+vi.mock("@/lib/api", () => ({
+  api: {
+    getSettings: { useQuery: () => ({ data: mocks.settings, isLoading: false, refetch: mocks.refetch }) },
+    updateSettings: { useMutation: (options: any) => ({ isPending: mocks.pending, mutate: (input: unknown) => { mocks.mutate(input); if (mocks.fail) options.onError(new Error("Échec de sauvegarde")); else options.onSuccess(); } }) },
+  },
+}));
 vi.mock("sonner", () => ({ toast: { success: mocks.toastSuccess, error: mocks.toastError } }));
 
 import Settings from "./Settings";
@@ -29,14 +34,14 @@ describe("paramètres organisateur", () => {
     expect(mocks.toastSuccess).toHaveBeenCalledWith("Vos préférences de visibilité ont été enregistrées.");
   });
 
-  it("désactive la sauvegarde pendant l’enregistrement", () => {
+  it("désactive la sauvegarde pendant l'enregistrement", () => {
     mocks.pending = true;
     render(<Settings />);
     const button = screen.getByRole("button", { name: "Enregistrement…" }) as HTMLButtonElement;
     expect(button.disabled).toBe(true);
   });
 
-  it("affiche un retour d’erreur en cas d’échec de sauvegarde", async () => {
+  it("affiche un retour d'erreur en cas d'échec de sauvegarde", async () => {
     mocks.fail = true;
     const user = userEvent.setup();
     render(<Settings />);

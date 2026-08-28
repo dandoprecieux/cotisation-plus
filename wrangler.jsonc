@@ -7,10 +7,11 @@
     "nodejs_compat"
   ],
   "vars": {
-    "APP_ID": "cotisation-plus",
-    "OAUTH_SERVER_URL": "https://api.manus.space",
     "SUPABASE_URL": "https://dvtpudfbciedywsgrpjj.supabase.co",
-    "SUPABASE_ANON_KEY": "sb_publishable_KJPPyOpzuNAnPKVu1avm5Q_fIp98gbm"
+    "SUPABASE_ANON_KEY": "sb_publishable_KJPPyOpzuNAnPKVu1avm5Q_fIp98gbm",
+    "PAWAPAY_BASE_URL": "https://api.sandbox.pawapay.io",
+    "VITE_WORKER_URL": "https://cotisation-plus.dahoundoprecieux414.workers.dev",
+    "VITE_FRONTEND_URL": "https://cotisation-plus.vercel.app"
   },
   "kv_namespaces": [
     {

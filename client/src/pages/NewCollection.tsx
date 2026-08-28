@@ -6,7 +6,8 @@ import { ImagePlus, Info, ArrowRight, CheckCircle2, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useLocation } from "wouter";
-import { trpc } from "@/lib/trpc";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { api } from "@/lib/api";
 
 type FormState = {
   title: string;
@@ -24,12 +25,15 @@ export default function NewCollection() {
   const { isAuthenticated } = useAuth();
   const [, setLocation] = useLocation();
   const [form, setForm] = useState<FormState>(initialState);
-  const createCollection = trpc.collections.create.useMutation({
-    onSuccess: ({ slug }) => {
+  const queryClient = useQueryClient();
+  const createCollection = useMutation({
+    mutationFn: (data: unknown) => api.createCollection(data),
+    onSuccess: (data: any) => {
       toast.success("Votre collecte est prête à être partagée.");
-      setLocation(`/c/${slug}`);
+      setLocation(`/c/${data.slug}`);
+      queryClient.invalidateQueries({ queryKey: ["collections"] });
     },
-    onError: (error) => toast.error(error.message),
+    onError: (error: any) => toast.error(error.message),
   });
 
   const canSubmit = useMemo(

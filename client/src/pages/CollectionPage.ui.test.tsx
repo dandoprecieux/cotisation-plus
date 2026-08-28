@@ -18,26 +18,24 @@ vi.mock("@/components/ui/button", () => ({ Button: ({ children, onClick, type = 
 vi.mock("@/const", () => ({ startLogin: vi.fn() }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn(), message: vi.fn() } }));
 vi.mock("wouter", () => ({ useRoute: () => [true, { slug: "anniversaire-de-maman" }], useLocation: () => ["/c/anniversaire-de-maman", mocks.setLocation] }));
-vi.mock("@/lib/trpc", () => ({ trpc: {
-  collections: { publicBySlug: { useQuery: () => ({ data: mocks.collection, isLoading: false }) } },
-  contributions: {
-    quote: { useQuery: () => ({ data: null, isError: false }) },
-    initiatePawaPay: { useMutation: (options: any) => { mocks.onInitiateSuccess = options.onSuccess; return { isPending: false, mutate: mocks.initiate }; } },
-    paymentStatus: { useQuery: () => ({ isFetching: false, refetch: vi.fn() }) },
+vi.mock("@/lib/api", () => ({
+  api: {
+    publicCollectionBySlug: { useQuery: () => ({ data: mocks.collection, isLoading: false }) },
+    getPaymentOptions: { useQuery: () => ({ data: [
+      { country: "CIV", countryName: "Côte d'Ivoire", dialCode: "225", provider: "MTN_MOMO_CIV", providerName: "MTN Mobile Money", currency: "XOF", minAmount: 100, maxAmount: 2_000_000 },
+      { country: "CIV", countryName: "Côte d'Ivoire", dialCode: "225", provider: "ORANGE_CIV", providerName: "Orange Money", currency: "XOF", minAmount: 100, maxAmount: 2_000_000 },
+    ] }) },
+    getQuote: { useQuery: () => ({ data: null, isError: false }) },
+    initiateContribution: { useMutation: (options: any) => { mocks.onInitiateSuccess = options.onSuccess; return { isPending: false, mutate: mocks.initiate }; } },
   },
-  payments: { options: { useQuery: () => ({ data: [
-    { country: "CIV", countryName: "Côte d’Ivoire", dialCode: "225", provider: "MTN_MOMO_CIV", providerName: "MTN Mobile Money", currency: "XOF", minAmount: 100, maxAmount: 2_000_000, decimalsInAmount: "NONE", status: "OPERATIONAL" },
-    { country: "CIV", countryName: "Côte d’Ivoire", dialCode: "225", provider: "ORANGE_CIV", providerName: "Orange Money", currency: "XOF", minAmount: 100, maxAmount: 2_000_000, decimalsInAmount: "NONE", status: "OPERATIONAL" },
-  ] }) } },
-  useUtils: () => ({ collections: { publicBySlug: { invalidate: mocks.invalidate } } }),
-} }));
+}));
 
 import CollectionPage from "./CollectionPage";
 
 afterEach(() => { cleanup(); mocks.initiate.mockReset(); mocks.invalidate.mockReset(); mocks.onInitiateSuccess = null; });
 
 describe("formulaire Mobile Money", () => {
-  it("envoie une demande pawaPay avec le numéro et l’opérateur choisis puis affiche l’état d’attente", async () => {
+  it("envoie une demande pawaPay avec le numéro et l'opérateur choisis puis affiche l'état d'attente", async () => {
     mocks.initiate.mockImplementation((input) => mocks.onInitiateSuccess?.({ depositId: "00000000-0000-4000-8000-000000000444", status: "pending", providerStatus: "ACCEPTED", failureMessage: null }) && input);
     const user = userEvent.setup();
     render(<CollectionPage />);
@@ -52,14 +50,14 @@ describe("formulaire Mobile Money", () => {
   });
 
   it("affiche le motif pawaPay refusé et permet de recommencer sans contribution comptabilisée", async () => {
-    mocks.initiate.mockImplementation(() => mocks.onInitiateSuccess?.({ depositId: "00000000-0000-4000-8000-000000000555", status: "failed", providerStatus: "FAILED", failureMessage: "Le client a annulé l’autorisation de paiement." }));
+    mocks.initiate.mockImplementation(() => mocks.onInitiateSuccess?.({ depositId: "00000000-0000-4000-8000-000000000555", status: "failed", providerStatus: "FAILED", failureMessage: "Le client a annulé l'autorisation de paiement." }));
     const user = userEvent.setup();
     render(<CollectionPage />);
     await user.type(screen.getByLabelText("Montant de votre contribution"), "10000");
     await user.type(screen.getByLabelText("Votre nom"), "Awa Ndiaye");
     await user.type(screen.getByLabelText("Votre numéro Mobile Money"), "2250734567030");
     await user.click(screen.getByRole("button", { name: /Payer par Mobile Money/ }));
-    expect(screen.getByRole("alert").textContent).toContain("Le client a annulé l’autorisation de paiement.");
+    expect(screen.getByRole("alert").textContent).toContain("Le client a annulé l'autorisation de paiement.");
     expect(screen.getByRole("button", { name: "Réessayer" })).toBeTruthy();
   });
 });

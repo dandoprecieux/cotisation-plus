@@ -7,15 +7,14 @@ mocks.overview = defaultOverview;
 
 vi.mock("@/components/DashboardLayout", () => ({ default: ({ children }: any) => <div>{children}</div> }));
 vi.mock("@/components/ui/button", () => ({ Button: ({ children, ...props }: any) => <button {...props}>{children}</button> }));
-vi.mock("@/lib/trpc", () => ({ trpc: {
-  withdrawals: {
-    overview: { useQuery: () => ({ isLoading: false, data: mocks.overview }) },
-    registerDestination: { useMutation: () => ({ mutate: mocks.register, isPending: false }) },
-    request: { useMutation: () => ({ mutate: mocks.request, isPending: false }) },
+vi.mock("@/lib/api", () => ({
+  api: {
+    getWithdrawals: { useQuery: () => ({ isLoading: false, data: mocks.overview }) },
+    getPaymentOptions: { useQuery: () => ({ data: [{ country: "CIV", countryName: "Côte d'Ivoire", dialCode: "225", provider: "ORANGE_CIV", providerName: "Orange Money", currency: "XOF", minAmount: 100, maxAmount: 2_000_000 }] }) },
+    registerMobileMoneyDestination: { useMutation: () => ({ mutate: mocks.register, isPending: false }) },
+    requestWithdrawal: { useMutation: () => ({ mutate: mocks.request, isPending: false }) },
   },
-  payments: { options: { useQuery: () => ({ data: [{ country: "CIV", countryName: "Côte d’Ivoire", dialCode: "225", provider: "ORANGE_CIV", providerName: "Orange Money", currency: "XOF", minAmount: 100, maxAmount: 2_000_000, decimalsInAmount: "NONE", status: "OPERATIONAL" }] }) } },
-  useUtils: () => ({ withdrawals: { overview: { invalidate: mocks.invalidate } } }),
-} }));
+}));
 vi.mock("wouter", () => ({ useRoute: () => [true, { slug: "mariage-test" }], useLocation: () => ["/retraits/mariage-test", vi.fn()] }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
@@ -43,10 +42,10 @@ describe("retrait Mobile Money", () => {
     expect(screen.getByText("0 FCFA")).toBeTruthy();
   });
 
-  it("présélectionne l’unique portefeuille Mobile Money vérifié", async () => {
+  it("présélectionne l'unique portefeuille Mobile Money vérifié", async () => {
     mocks.overview = { ...defaultOverview, destinations: [{ id: 4, provider: "MTN_MOMO_CIV", phoneNumber: "2250503456789", currency: "XOF", status: "verified" }] };
     render(<WithdrawalPage />);
 
-    await waitFor(() => expect((screen.getByRole("combobox", { name: "Destination validée par pawaPay" }) as HTMLSelectElement).value).toBe("4"));
+    await waitFor(() => expect((screen.getByRole("combobox", { name: "Destination validée par pawaPay" }) as unknown as HTMLSelectElement).value).toBe("4"));
   });
 });

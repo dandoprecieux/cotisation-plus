@@ -4,22 +4,23 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { trpc } from "@/lib/trpc";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { api } from "@/lib/api";
 import { Copy, Download, Edit3, RotateCcw, Share2, Trash2, WalletCards, XCircle } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-type ManagedCollection = {
+interface ManagedCollection {
   slug: string;
   title: string;
   description: string;
   goalAmount: number;
-  deadline: Date | string | null;
-  status: "active" | "closed";
-};
+  deadline?: string | null | undefined;
+  status: string;
+}
 
 export function CollectionManagementActions({ collection, onExport, onWithdraw }: { collection: ManagedCollection; onExport: () => void; onWithdraw: () => void }) {
-  const utils = trpc.useUtils();
+  const queryClient = useQueryClient();
   const [editing, setEditing] = useState(false);
   const [confirmStatus, setConfirmStatus] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -27,10 +28,10 @@ export function CollectionManagementActions({ collection, onExport, onWithdraw }
   const [description, setDescription] = useState(collection.description);
   const [goalAmount, setGoalAmount] = useState(String(collection.goalAmount));
   const [deadline, setDeadline] = useState(collection.deadline ? new Date(collection.deadline).toISOString().slice(0, 10) : "");
-  const refresh = () => { utils.collections.mine.invalidate(); utils.collections.detail.invalidate({ slug: collection.slug }); };
-  const update = trpc.collections.update.useMutation({ onSuccess: () => { toast.success("Collecte mise à jour."); setEditing(false); refresh(); }, onError: (error) => toast.error(error.message) });
-  const updateStatus = trpc.collections.setStatus.useMutation({ onSuccess: (_, input) => { toast.success(input.status === "closed" ? "Collecte clôturée : les nouveaux paiements sont désactivés." : "Collecte rouverte."); setConfirmStatus(false); refresh(); }, onError: (error) => toast.error(error.message) });
-  const remove = trpc.collections.delete.useMutation({ onSuccess: () => { toast.success("Collecte supprimée."); setConfirmDelete(false); utils.collections.mine.invalidate(); }, onError: (error) => toast.error(error.message) });
+  const refresh = () => { queryClient.invalidateQueries({ queryKey: ["collections"] }); queryClient.invalidateQueries({ queryKey: ["collection", "detail", collection.slug] }); };
+  const update = useMutation({ mutationFn: (data: unknown) => api.updateCollection(collection.slug, data), onSuccess: () => { toast.success("Collecte mise à jour."); setEditing(false); refresh(); }, onError: (error: any) => toast.error(error.message) });
+  const updateStatus = useMutation({ mutationFn: (data: { slug: string; status: string }) => api.setCollectionStatus(data.slug, data.status), onSuccess: (data: any) => { toast.success(data.status === "closed" ? "Collecte clôturée : les nouveaux paiements sont désactivés." : "Collecte rouverte."); setConfirmStatus(false); refresh(); }, onError: (error: any) => toast.error(error.message) });
+  const remove = useMutation({ mutationFn: (data: unknown) => api.deleteCollection(collection.slug), onSuccess: () => { toast.success("Collecte supprimée."); setConfirmDelete(false); queryClient.invalidateQueries({ queryKey: ["collections"] }); }, onError: (error: any) => toast.error(error.message) });
   const share = async () => {
     const url = `${window.location.origin}/c/${collection.slug}`;
     const shareData = { title: collection.title, text: `Participez à la collecte « ${collection.title} » sur Cotisation+.`, url };

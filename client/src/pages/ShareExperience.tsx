@@ -1,7 +1,8 @@
 import DashboardLayout from "@/components/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { trpc } from "@/lib/trpc";
+import { useMutation } from "@tanstack/react-query";
+import { api } from "@/lib/api";
 import { CheckCircle2, Star } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -10,9 +11,10 @@ export default function ShareExperience() {
   const [rating, setRating] = useState(0);
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
-  const submit = trpc.testimonials.create.useMutation({
+  const submit = useMutation({
+    mutationFn: (data: { rating: number; message: string }) => api.createTestimonial(data),
     onSuccess: () => { setSubmitted(true); toast.success("Votre retour a été transmis pour vérification."); },
-    onError: (error) => toast.error(error.message || "Impossible d’envoyer votre retour."),
+    onError: (error: any) => toast.error(error.message || "Impossible d'envoyer votre retour."),
   });
   const canSubmit = rating > 0 && message.trim().length >= 20;
   const send = () => { if (canSubmit) submit.mutate({ rating, message: message.trim() }); };

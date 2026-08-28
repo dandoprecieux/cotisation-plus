@@ -4,11 +4,11 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider } from "@/components/ui/sidebar";
 import { startLogin } from "@/const";
-import { FolderHeart, LogOut, Plus, Settings } from "lucide-react";
+import { FolderHeart, LogOut, Plus, Settings, type LucideIcon } from "lucide-react";
 import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from "./DashboardLayoutSkeleton";
 
-const menuItems = [
+const menuItems: Array<{ icon: LucideIcon; label: string; path: string }> = [
   { icon: FolderHeart, label: "Mes collectes", path: "/dashboard" },
   { icon: Plus, label: "Nouvelle collecte", path: "/nouvelle-collecte" },
 ];
