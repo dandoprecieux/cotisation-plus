@@ -1,15 +1,28 @@
 {
-  "buildCommand": "npm run build",
-  "framework": "vite",
-  "outputDirectory": "dist/public",
   "rewrites": [
     {
-      "source": "/api/:path*",
-      "destination": "https://cotisation-plus.dahoundoprecieux414.workers.dev/api/:path*"
+      "source": "/api/auth/login",
+      "destination": "https://cotisation-plus.dahoundoprecieux414.workers.dev/api/auth/login"
     },
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/api/auth/logout",
+      "destination": "https://cotisation-plus.dahoundoprecieux414.workers.dev/api/auth/logout"
+    },
+    {
+      "source": "/api/auth/me",
+      "destination": "https://cotisation-plus.dahoundoprecieux414.workers.dev/api/auth/me"
+    },
+    {
+      "source": "/api/auth/callback",
+      "destination": "https://cotisation-plus.dahoundoprecieux414.workers.dev/api/auth/callback"
+    },
+    {
+      "source": "/api/auth/(.*)",
+      "destination": "https://cotisation-plus.dahoundoprecieux414.workers.dev/api/auth/$1"
+    },
+    {
+      "source": "/api/(.*)",
+      "destination": "https://cotisation-plus.dahoundoprecieux414.workers.dev/api/$1"
     }
   ]
 }
