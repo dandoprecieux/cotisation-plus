@@ -1,11 +1,15 @@
 {
-  "builds": [
-    { "src": "package.json", "use": "@vercel/static-build", "config": { "distDir": "public" } },
-    { "src": "api/**", "use": "@vercel/node" }
-  ],
+  "buildCommand": "npm run build",
+  "framework": "vite",
+  "outputDirectory": "dist/public",
   "rewrites": [
-    { "source": "/api/oauth/callback", "destination": "/api/oauth/callback" },
-    { "source": "/api/:path*", "destination": "https://cotisation-plus.dahoundoprecieux414.workers.dev/api/:path*" },
-    { "source": "/((?!api).*)", "destination": "/index.html" }
+    {
+      "source": "/api/:path*",
+      "destination": "https://cotisation-plus.dahoundoprecieux414.workers.dev/api/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
   ]
 }
