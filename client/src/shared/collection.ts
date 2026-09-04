@@ -3,6 +3,9 @@
 
 export type EventType = string; // placeholder – actual enum omitted
 
+// Collection of event types (placeholder – actual enum omitted)
+export const EVENT_TYPES: ReadonlyArray<EventType> = [] as const;
+
 // Simple label mapping (placeholder)
 export const EVENT_LABELS: Record<EventType, string> = {};
 
