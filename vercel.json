@@ -1,7 +1,6 @@
 {
   "framework": "vite",
   "build": "vite build",
-  "output": "dist/public",
   "rewrites": [
     {
       "source": "/api/auth/login",
