@@ -14,6 +14,7 @@ export interface Env {
   PAWAPAY_API_TOKEN: string;
   PAWAPAY_BASE_URL: string;
   VITE_FRONTEND_URL: string;
+  VITE_WORKER_URL: string;
 }
 
 interface RequestWithUser extends Request {
@@ -188,7 +189,7 @@ export default {
 };
 
 async function handleAuthRoutes(request: Request, env: Env, pathname: string, cors: Record<string, string>): Promise<Response> {
-  const callbackUrl = `${env.VITE_FRONTEND_URL}/api/oauth/callback`;
+  const callbackUrl = `${env.VITE_WORKER_URL}/api/oauth/callback`;
 
   if ((pathname === '/api/auth/callback' || pathname === '/api/oauth/callback') && request.method === 'GET') {
     const url = new URL(request.url);
