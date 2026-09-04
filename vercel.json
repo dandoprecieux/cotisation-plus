@@ -1,6 +1,5 @@
 {
   "framework": "vite",
-  "build": "vite build",
   "rewrites": [
     {
       "source": "/api/auth/login",
