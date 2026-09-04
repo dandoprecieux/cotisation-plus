@@ -24,6 +24,11 @@
     {
       "source": "/api/(.*)",
       "destination": "https://cotisation-plus.dahoundoprecieux414.workers.dev/api/$1"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html",
+      "statusCode": 200
     }
   ]
 }
