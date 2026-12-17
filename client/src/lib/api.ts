@@ -226,59 +226,59 @@ export const api = {
 
   // Auth
   login: () => { window.location.href = `${API_BASE}/auth/login`; },
-  logout: () => request(`${API_BASE}/auth/logout`, { method: 'POST' }),
-  me: () => request(`${API_BASE}/auth/me`),
+  logout: () => request('/auth/logout', { method: 'POST' }),
+  me: () => request('/auth/me'),
 
   // Collections (public)
-  publicCollections: (): Promise<Collection[]> => request(`${API_BASE}/public/collections`),
-  publicCollectionBySlug: (slug: string): Promise<Collection> => request(`${API_BASE}/public/collections/${slug}`),
+  publicCollections: (): Promise<Collection[]> => request('/public/collections'),
+  publicCollectionBySlug: (slug: string): Promise<Collection> => request(`/public/collections/${slug}`),
 
   // Collections (protected, by slug for organizer)
-  getCollectionBySlug: (slug: string): Promise<Collection> => request(`${API_BASE}/collections/by-slug/${encodeURIComponent(slug)}`),
+  getCollectionBySlug: (slug: string): Promise<Collection> => request(`/collections/by-slug/${encodeURIComponent(slug)}`),
 
   // Collections (protected)
-  myCollections: (): Promise<Collection[]> => request(`${API_BASE}/collections`),
-  createCollection: (data: unknown) => api.post(`${API_BASE}/collections`, data),
-  getCollection: (id: number) => request(`${API_BASE}/collections/${id}`),
-  updateCollection: (slugOrId: string | number, data: unknown) => api.put(`${API_BASE}/collections/${slugOrId}`, data),
-  deleteCollection: (slugOrId: string | number) => api.delete(`${API_BASE}/collections/${slugOrId}`),
-  setCollectionStatus: (slugOrId: string | number, status: string) => api.post(`${API_BASE}/collections/${slugOrId}/status`, { status }),
+  myCollections: (): Promise<Collection[]> => request('/collections'),
+  createCollection: (data: unknown) => api.post('/collections', data),
+  getCollection: (id: number) => request(`/collections/${id}`),
+  updateCollection: (slugOrId: string | number, data: unknown) => api.put(`/collections/${slugOrId}`, data),
+  deleteCollection: (slugOrId: string | number) => api.delete(`/collections/${slugOrId}`),
+  setCollectionStatus: (slugOrId: string | number, status: string) => api.post(`/collections/${slugOrId}/status`, { status }),
 
   // Contributions
-  getContributions: (collectionId: number): Promise<Contribution[]> => request(`${API_BASE}/contributions/${collectionId}`),
-  initiateContribution: (data: unknown) => api.post(`${API_BASE}/contributions/initiate`, data),
-  confirmPayment: (data: unknown) => api.post(`${API_BASE}/contributions/payment`, data),
-  getQuote: (data: unknown) => api.post(`${API_BASE}/contributions/quote`, data),
+  getContributions: (collectionId: number): Promise<Contribution[]> => request(`/contributions/${collectionId}`),
+  initiateContribution: (data: unknown) => api.post('/contributions/initiate', data),
+  confirmPayment: (data: unknown) => api.post('/contributions/payment', data),
+  getQuote: (data: unknown) => api.post('/contributions/quote', data),
 
   // Payments
-  getPaymentOptions: (): Promise<PaymentOption[]> => request(`${API_BASE}/payments/options`),
+  getPaymentOptions: (): Promise<PaymentOption[]> => request('/payments/options'),
 
   // Testimonials
-  createTestimonial: (data: unknown) => api.post(`${API_BASE}/testimonials`, data),
-  getPublishedTestimonials: () => request(`${API_BASE}/public/testimonials`),
+  createTestimonial: (data: unknown) => api.post('/testimonials', data),
+  getPublishedTestimonials: () => request('/public/testimonials'),
 
   // Settings
-  getSettings: () => request(`${API_BASE}/settings/mine`),
-  updateSettings: (data: unknown) => api.put(`${API_BASE}/settings`, data),
+  getSettings: () => request('/settings/mine'),
+  updateSettings: (data: unknown) => api.put('/settings', data),
 
   // Subscriptions
-  getMySubscriptions: () => request(`${API_BASE}/subscriptions/mine`),
-  getActiveAssociation: () => request(`${API_BASE}/subscriptions/association`),
-  initiateSubscription: (data: unknown) => api.post(`${API_BASE}/subscriptions/initiate`, data),
+  getMySubscriptions: () => request('/subscriptions/mine'),
+  getActiveAssociation: () => request('/subscriptions/association'),
+  initiateSubscription: (data: unknown) => api.post('/subscriptions/initiate', data),
 
   // Withdrawals
-  getWithdrawals: (slug?: string): Promise<WithdrawalOverview> => request(`${API_BASE}/withdrawals/overview${slug ? `?slug=${encodeURIComponent(slug)}` : ""}`),
-  requestWithdrawal: (data: unknown) => api.post(`${API_BASE}/withdrawals/request`, data),
-  registerMobileMoneyDestination: (data: unknown) => api.post(`${API_BASE}/withdrawals/register-destination`, data),
+  getWithdrawals: (slug?: string): Promise<WithdrawalOverview> => request(`/withdrawals/overview${slug ? `?slug=${encodeURIComponent(slug)}` : ""}`),
+  requestWithdrawal: (data: unknown) => api.post('/withdrawals/request', data),
+  registerMobileMoneyDestination: (data: unknown) => api.post('/withdrawals/register-destination', data),
 
   // Admin
-  adminOverview: (): Promise<AdminOverview> => request(`${API_BASE}/admin/overview`),
-  adminAnalytics: (params: { period: string }): Promise<AdminAnalytics> => request(`${API_BASE}/admin/analytics?period=${params.period}`),
-  adminCollections: (): Promise<AdminCollection[]> => request(`${API_BASE}/admin/collections`),
-  adminRecentContributions: (): Promise<AdminContribution[]> => request(`${API_BASE}/admin/recent-contributions`),
-  adminPendingTestimonials: () => request(`${API_BASE}/admin/pending-testimonials`),
-  adminWithdrawals: (): Promise<AdminWithdrawal[]> => request(`${API_BASE}/admin/withdrawals`),
-  adminMobileMoneyDestinations: (): Promise<AdminMobileMoneyDestination[]> => request(`${API_BASE}/admin/mobile-money-destinations`),
-  adminVerifyMobileMoney: (data: unknown) => api.post(`${API_BASE}/admin/verify-mobile-money`, data),
-  adminInitiateWithdrawal: (data: unknown) => api.post(`${API_BASE}/admin/initiate-withdrawal`, data),
+  adminOverview: (): Promise<AdminOverview> => request('/admin/overview'),
+  adminAnalytics: (params: { period: string }): Promise<AdminAnalytics> => request(`/admin/analytics?period=${params.period}`),
+  adminCollections: (): Promise<AdminCollection[]> => request('/admin/collections'),
+  adminRecentContributions: (): Promise<AdminContribution[]> => request('/admin/recent-contributions'),
+  adminPendingTestimonials: () => request('/admin/pending-testimonials'),
+  adminWithdrawals: (): Promise<AdminWithdrawal[]> => request('/admin/withdrawals'),
+  adminMobileMoneyDestinations: (): Promise<AdminMobileMoneyDestination[]> => request('/admin/mobile-money-destinations'),
+  adminVerifyMobileMoney: (data: unknown) => api.post('/admin/verify-mobile-money', data),
+  adminInitiateWithdrawal: (data: unknown) => api.post('/admin/initiate-withdrawal', data),
 };
