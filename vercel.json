@@ -1,5 +1,7 @@
 {
   "framework": "vite",
+  "buildCommand": "NODE_ENV=production vite build",
+  "outputDirectory": "dist/public",
   "rewrites": [
     {
       "source": "/api/auth/login",
